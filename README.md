@@ -1,10 +1,10 @@
 # Homebrew Tap for Corvus
 
-A Homebrew tap for [Corvus](https://github.com/ada-h00k/Corvus), a native macOS application, and its Rust-based Signal backend, [corvus-cli](https://github.com/ada-h00k/corvus-cli).
+A Homebrew tap for [Corvus](https://github.com/ada-h00k/Corvus), a Qt-based macOS application, and its Rust-based Signal backend, [corvus-cli](https://github.com/ada-h00k/corvus-cli).
 
 ## Requirements
 
-- macOS 14 Sonoma or later
+- macOS
 - Apple Silicon (ARM64)
 - [Homebrew](https://brew.sh/) installed
 
@@ -16,10 +16,9 @@ Add the tap:
 brew tap ada-h00k/corvus
 ```
 
-Install the native macOS apps with the recommended Casks:
+Install the Corvus Qt app:
 
 ```bash
-brew install --cask ada-h00k/corvus/corvus-swift
 brew install --cask ada-h00k/corvus/corvus-qt
 ```
 
@@ -33,15 +32,14 @@ In Corvus, select the installed backend under **Settings → Advanced → Choose
 
 ### Formula alternatives
 
-The tap also provides Formulae for all three packages:
+The tap also provides Formulae for both packages:
 
 ```bash
-brew install --formula ada-h00k/corvus/corvus-swift
 brew install --formula ada-h00k/corvus/corvus-qt
 brew install --formula ada-h00k/corvus/corvus-cli
 ```
 
-The `corvus-cli` Formula installs the published ARM64 executable. The two GUI Formulae keep the upstream `.app` bundles inside Homebrew's Cellar and provide the `corvus-swift` and `corvus-qt` terminal launchers. They do not place the apps in `/Applications`; use the Casks above for the standard macOS app installation and Finder/Launchpad integration. Choose either the Cask or Formula variant for a package rather than installing both variants side by side.
+The `corvus-cli` Formula installs the published ARM64 executable. The `corvus-qt` Formula keeps the upstream `.app` bundle inside Homebrew's Cellar and provides the `corvus-qt` terminal launcher. It does not place the app in `/Applications`; use the Cask above for the standard macOS app installation and Finder/Launchpad integration. Choose either the Cask or Formula variant for a package rather than installing both variants side by side.
 
 ## Updating
 
@@ -49,7 +47,6 @@ Update Homebrew's metadata and upgrade packages installed as Casks:
 
 ```bash
 brew update
-brew upgrade --cask ada-h00k/corvus/corvus-swift
 brew upgrade --cask ada-h00k/corvus/corvus-qt
 brew upgrade --cask ada-h00k/corvus/corvus-cli
 ```
@@ -58,19 +55,17 @@ For packages installed as Formulae:
 
 ```bash
 brew update
-brew upgrade --formula ada-h00k/corvus/corvus-swift
 brew upgrade --formula ada-h00k/corvus/corvus-qt
 brew upgrade --formula ada-h00k/corvus/corvus-cli
 ```
 
-The tap tracks the latest macOS releases published in the [Corvus repository](https://github.com/ada-h00k/Corvus/releases) and the [corvus-cli repository](https://github.com/ada-h00k/corvus-cli/releases). The automated update workflow runs every six hours. It checks both repositories independently, downloads their macOS assets, computes SHA-256 checksums, and updates all three Casks and all three Formulae. Updating a package definition does not automatically update an already installed copy; run the relevant upgrade commands above to install the latest versions.
+The tap tracks the latest macOS releases published in the [Corvus repository](https://github.com/ada-h00k/Corvus/releases) and the [corvus-cli repository](https://github.com/ada-h00k/corvus-cli/releases). The automated update workflow runs every six hours. It checks both repositories independently, downloads their macOS assets, computes SHA-256 checksums, and updates both Casks and both Formulae. Updating a package definition does not automatically update an already installed copy; run the relevant upgrade commands above to install the latest versions.
 
 ## Uninstallation
 
 Uninstall packages installed as Casks:
 
 ```bash
-brew uninstall --cask corvus-swift
 brew uninstall --cask corvus-qt
 brew uninstall --cask corvus-cli
 ```
@@ -78,7 +73,6 @@ brew uninstall --cask corvus-cli
 Or uninstall packages installed as Formulae:
 
 ```bash
-brew uninstall --formula corvus-swift
 brew uninstall --formula corvus-qt
 brew uninstall --formula corvus-cli
 ```
@@ -100,21 +94,19 @@ Update Homebrew and verify that the tap is installed:
 ```bash
 brew update
 brew tap
-brew info --cask ada-h00k/corvus/corvus-swift
 brew info --cask ada-h00k/corvus/corvus-qt
 brew info --cask ada-h00k/corvus/corvus-cli
-brew info --formula ada-h00k/corvus/corvus-swift
 brew info --formula ada-h00k/corvus/corvus-qt
 brew info --formula ada-h00k/corvus/corvus-cli
 ```
 
 ### An installed version is outdated
 
-Refresh the tap and upgrade the relevant Cask or Formula. If no newer version is available, check the [Corvus releases](https://github.com/ada-h00k/Corvus/releases), [corvus-cli releases](https://github.com/ada-h00k/corvus-cli/releases), and the tap's [GitHub Actions](https://github.com/ada-h00k/homebrew-corvus/actions) for update failures.
+Refresh the tap and upgrade the relevant Cask or Formula. When no newer version is available, check the [Corvus releases](https://github.com/ada-h00k/Corvus/releases), [corvus-cli releases](https://github.com/ada-h00k/corvus-cli/releases), and the tap's [GitHub Actions](https://github.com/ada-h00k/homebrew-corvus/actions) for update failures.
 
 ### Compatibility
 
-The Corvus app packages require Apple Silicon Macs; the Swift Cask and Formula require macOS Sonoma (14) or later. The `corvus-cli` packages install the macOS Apple Silicon (ARM64) binary. Intel Macs are not supported by these packages.
+The Corvus Qt and `corvus-cli` packages require Apple Silicon (ARM64). Intel Macs are not supported by these packages.
 
 ## Links
 
