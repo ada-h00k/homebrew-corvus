@@ -34,7 +34,7 @@ jobs:
           CLI_TAG="$(gh api repos/ada-h00k/corvus-cli/releases/latest --jq .tag_name)"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "cli_tag=${CLI_TAG}" >> "$GITHUB_OUTPUT"
-          echo "Latest Corvus release: ${TAG}"
+          echo "Latest Corvus Qt release: ${TAG}"
           echo "Latest corvus-cli release: ${CLI_TAG}"
 
       - name: Download release assets and compute SHA256
@@ -47,13 +47,11 @@ jobs:
           gh release download "${{ steps.release.outputs.tag }}" \
             --repo ada-h00k/corvus \
             --dir "$TMP" \
-            --pattern 'corvus-macos-arm64.zip' \
             --pattern 'corvus-qt-macos-arm64.zip'
           gh release download "${{ steps.release.outputs.cli_tag }}" \
             --repo ada-h00k/corvus-cli \
             --dir "$TMP" \
             --pattern 'corvus-cli-macos-aarch64'
-          echo "swift=$(sha256sum "$TMP/corvus-macos-arm64.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "qt=$(sha256sum "$TMP/corvus-qt-macos-arm64.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "cli=$(sha256sum "$TMP/corvus-cli-macos-aarch64" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
@@ -64,20 +62,15 @@ jobs:
           CLI_TAG="${{ steps.release.outputs.cli_tag }}"
 
           sed -i "s|^  version .*|  version \"${TAG}\"|" \
-            Casks/corvus-qt.rb Casks/corvus-swift.rb \
-            Formula/corvus-qt.rb Formula/corvus-swift.rb
+            Casks/corvus-qt.rb Formula/corvus-qt.rb
           sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.qt }}\"|" \
             Casks/corvus-qt.rb Formula/corvus-qt.rb
-          sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.swift }}\"|" \
-            Casks/corvus-swift.rb Formula/corvus-swift.rb
 
           sed -i "s|^  version .*|  version \"${CLI_TAG}\"|" \
             Casks/corvus-cli.rb Formula/corvus-cli.rb
           sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.cli }}\"|" \
             Casks/corvus-cli.rb Formula/corvus-cli.rb
 
-          sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/Corvus/releases/download/${TAG}/corvus-macos-arm64.zip\"|" \
-            Formula/corvus-swift.rb
           sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/Corvus/releases/download/${TAG}/corvus-qt-macos-arm64.zip\"|" \
             Formula/corvus-qt.rb
           sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-cli/releases/download/${CLI_TAG}/corvus-cli-macos-aarch64\"|" \
@@ -89,8 +82,7 @@ jobs:
           TAG="${{ steps.release.outputs.tag }}"
           CLI_TAG="${{ steps.release.outputs.cli_tag }}"
 
-          for f in Casks/corvus-qt.rb Casks/corvus-swift.rb \
-                   Formula/corvus-qt.rb Formula/corvus-swift.rb; do
+          for f in Casks/corvus-qt.rb Formula/corvus-qt.rb; do
             grep -F "version \"${TAG}\"" "$f" > /dev/null \
               || { echo "ERROR: version not set in $f"; exit 1; }
             ruby -c "$f" > /dev/null \
@@ -106,9 +98,9 @@ jobs:
             echo "OK: $f"
           done
 
-          echo "Updated Casks and Formulae: Corvus ${TAG}; corvus-cli ${CLI_TAG}" >> "$GITHUB_STEP_SUMMARY"
-          cat Casks/corvus-qt.rb Casks/corvus-swift.rb Casks/corvus-cli.rb \
-              Formula/corvus-qt.rb Formula/corvus-swift.rb Formula/corvus-cli.rb \
+          echo "Updated Homebrew packages: Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}" >> "$GITHUB_STEP_SUMMARY"
+          cat Casks/corvus-qt.rb Casks/corvus-cli.rb \
+              Formula/corvus-qt.rb Formula/corvus-cli.rb \
               >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit and push
@@ -118,11 +110,11 @@ jobs:
           CLI_TAG="${{ steps.release.outputs.cli_tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/corvus-qt.rb Casks/corvus-swift.rb Casks/corvus-cli.rb \
-                  Formula/corvus-qt.rb Formula/corvus-swift.rb Formula/corvus-cli.rb
+          git add Casks/corvus-qt.rb Casks/corvus-cli.rb \
+                  Formula/corvus-qt.rb Formula/corvus-cli.rb
           if git diff --cached --quiet; then
             echo "No changes - Casks and Formulae are already current."
             exit 0
           fi
-          git commit -m "chore: update Homebrew packages (Corvus ${TAG}, corvus-cli ${CLI_TAG})"
+          git commit -m "chore: update Homebrew packages (Corvus Qt ${TAG}, corvus-cli ${CLI_TAG})"
           git push
