@@ -1,6 +1,6 @@
 cask "corvus-qt" do
-  version "v1.8.8"
-  sha256 "587ca905d4b2bd5a58a03dd72ed5d5dde0ff68fbc5dbc68afc3030cc11a2ce85"
+  version "v1.8.9"
+  sha256 "743f26d1f243dffd9c516e633ac332d4f488a1d7bde8cf4cb05118ff754517e2"
 
   url "https://github.com/ada-h00k/corvus/releases/latest/download/corvus-qt-macos-arm64.zip"
   name "Corvus Qt"
