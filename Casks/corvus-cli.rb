@@ -1,6 +1,6 @@
 cask "corvus-cli" do
-  version "v1.9.2"
-  sha256 "f3594184f11e5c57743dc800ea9ee702cd721d40f1385ce536459ec12b820073"
+  version "v1.9.3"
+  sha256 "a5c465f5b170a4df7a417098e2dcb93c57a441d6159cf116c080d3efbff0c41f"
 
   url "https://github.com/ada-h00k/corvus-cli/releases/latest/download/corvus-cli-macos-aarch64"
   name "corvus-cli"
