@@ -1,6 +1,6 @@
 # Homebrew Tap for Corvus
 
-A Homebrew tap for [Corvus](https://github.com/ada-h00k/Corvus), a Qt-based macOS application, and its Rust-based Signal backend, [corvus-cli](https://github.com/ada-h00k/corvus-cli).
+A Homebrew tap for [Corvus](https://github.com/ada-h00k/Corvus), a Qt-based macOS application, its Rust-based Signal backend, [corvus-cli](https://github.com/ada-h00k/corvus-cli), and its optional Matrix backend, [corvus-matrix](https://github.com/ada-h00k/corvus-matrix).
 
 ## Requirements
 
@@ -28,18 +28,27 @@ Install the Rust Signal backend:
 brew install --cask ada-h00k/corvus/corvus-cli
 ```
 
+Optionally, install the Matrix backend:
+
+```bash
+brew install --cask ada-h00k/corvus/corvus-matrix
+```
+
+Homebrew makes `corvus-matrix` available on your PATH. In Corvus, switch Matrix on and choose the program under **Settings → Advanced**.
+
 In Corvus, select the installed backend under **Settings → Advanced → Choose…**. Homebrew makes it available as `corvus-cli` on your PATH (usually `/opt/homebrew/bin/corvus-cli`).
 
 ### Formula alternatives
 
-The tap also provides Formulae for both packages:
+The tap also provides Formulae for all packages:
 
 ```bash
 brew install --formula ada-h00k/corvus/corvus-qt
 brew install --formula ada-h00k/corvus/corvus-cli
+brew install --formula ada-h00k/corvus/corvus-matrix
 ```
 
-The `corvus-cli` Formula installs the published ARM64 executable. The `corvus-qt` Formula keeps the upstream `.app` bundle inside Homebrew's Cellar and provides the `corvus-qt` terminal launcher. It does not place the app in `/Applications`; use the Cask above for the standard macOS app installation and Finder/Launchpad integration. Choose either the Cask or Formula variant for a package rather than installing both variants side by side.
+The `corvus-cli` Formula installs the published ARM64 executable. The `corvus-matrix` Cask and Formula both install the published ARM64 `corvus-matrix` executable from the release tarball. The `corvus-qt` Formula keeps the upstream `.app` bundle inside Homebrew's Cellar and provides the `corvus-qt` terminal launcher. It does not place the app in `/Applications`; use the Cask above for the standard macOS app installation and Finder/Launchpad integration. Choose either the Cask or Formula variant for a package rather than installing both variants side by side.
 
 ## Updating
 
@@ -49,6 +58,7 @@ Update Homebrew's metadata and upgrade packages installed as Casks:
 brew update
 brew upgrade --cask ada-h00k/corvus/corvus-qt
 brew upgrade --cask ada-h00k/corvus/corvus-cli
+brew upgrade --cask ada-h00k/corvus/corvus-matrix
 ```
 
 For packages installed as Formulae:
@@ -57,9 +67,10 @@ For packages installed as Formulae:
 brew update
 brew upgrade --formula ada-h00k/corvus/corvus-qt
 brew upgrade --formula ada-h00k/corvus/corvus-cli
+brew upgrade --formula ada-h00k/corvus/corvus-matrix
 ```
 
-The tap tracks the latest macOS releases published in the [Corvus repository](https://github.com/ada-h00k/Corvus/releases) and the [corvus-cli repository](https://github.com/ada-h00k/corvus-cli/releases). The automated update workflow runs every six hours. It checks both repositories independently, downloads their macOS assets, computes SHA-256 checksums, and updates both Casks and both Formulae. Updating a package definition does not automatically update an already installed copy; run the relevant upgrade commands above to install the latest versions.
+The tap tracks the latest macOS releases published in the [Corvus repository](https://github.com/ada-h00k/Corvus/releases), the [corvus-cli repository](https://github.com/ada-h00k/corvus-cli/releases), and the [corvus-matrix repository](https://github.com/ada-h00k/corvus-matrix/releases). The automated update workflow runs every six hours. It checks all three repositories independently, downloads their macOS assets, computes SHA-256 checksums, and updates all Casks and all Formulae. Updating a package definition does not automatically update an already installed copy; run the relevant upgrade commands above to install the latest versions.
 
 ## Uninstallation
 
@@ -68,6 +79,7 @@ Uninstall packages installed as Casks:
 ```bash
 brew uninstall --cask corvus-qt
 brew uninstall --cask corvus-cli
+brew uninstall --cask corvus-matrix
 ```
 
 Or uninstall packages installed as Formulae:
@@ -75,6 +87,7 @@ Or uninstall packages installed as Formulae:
 ```bash
 brew uninstall --formula corvus-qt
 brew uninstall --formula corvus-cli
+brew uninstall --formula corvus-matrix
 ```
 
 Optionally, remove the tap:
@@ -96,28 +109,32 @@ brew update
 brew tap
 brew info --cask ada-h00k/corvus/corvus-qt
 brew info --cask ada-h00k/corvus/corvus-cli
+brew info --cask ada-h00k/corvus/corvus-matrix
 brew info --formula ada-h00k/corvus/corvus-qt
 brew info --formula ada-h00k/corvus/corvus-cli
+brew info --formula ada-h00k/corvus/corvus-matrix
 ```
 
 ### An installed version is outdated
 
-Refresh the tap and upgrade the relevant Cask or Formula. When no newer version is available, check the [Corvus releases](https://github.com/ada-h00k/Corvus/releases), [corvus-cli releases](https://github.com/ada-h00k/corvus-cli/releases), and the tap's [GitHub Actions](https://github.com/ada-h00k/homebrew-corvus/actions) for update failures.
+Refresh the tap and upgrade the relevant Cask or Formula. When no newer version is available, check the [Corvus releases](https://github.com/ada-h00k/Corvus/releases), [corvus-cli releases](https://github.com/ada-h00k/corvus-cli/releases), [corvus-matrix releases](https://github.com/ada-h00k/corvus-matrix/releases), and the tap's [GitHub Actions](https://github.com/ada-h00k/homebrew-corvus/actions) for update failures.
 
 ### Compatibility
 
-The Corvus Qt and `corvus-cli` packages require Apple Silicon (ARM64). Intel Macs are not supported by these packages.
+The Corvus Qt, `corvus-cli`, and `corvus-matrix` packages require Apple Silicon (ARM64). Intel Macs are not supported by these packages.
 
 ## Links
 
 - [Corvus application](https://github.com/ada-h00k/Corvus)
 - [corvus-cli backend](https://github.com/ada-h00k/corvus-cli)
+- [corvus-matrix backend](https://github.com/ada-h00k/corvus-matrix)
 - [Corvus releases](https://github.com/ada-h00k/Corvus/releases)
 - [corvus-cli releases](https://github.com/ada-h00k/corvus-cli/releases)
+- [corvus-matrix releases](https://github.com/ada-h00k/corvus-matrix/releases)
 - [Homebrew](https://brew.sh/)
 - [Homebrew Formula documentation](https://docs.brew.sh/Formula-Cookbook)
 - [Homebrew Cask documentation](https://docs.brew.sh/Cask-Cookbook)
 
 ## License
 
-See the [Corvus repository](https://github.com/ada-h00k/Corvus) and [corvus-cli repository](https://github.com/ada-h00k/corvus-cli) for their respective licenses.
+See the [Corvus repository](https://github.com/ada-h00k/Corvus), [corvus-cli repository](https://github.com/ada-h00k/corvus-cli), and [corvus-matrix repository](https://github.com/ada-h00k/corvus-matrix) for their respective licenses.

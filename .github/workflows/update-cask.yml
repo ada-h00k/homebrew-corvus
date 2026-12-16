@@ -32,10 +32,14 @@ jobs:
           set -euo pipefail
           TAG="$(gh api repos/ada-h00k/corvus/releases/latest --jq .tag_name)"
           CLI_TAG="$(gh api repos/ada-h00k/corvus-cli/releases/latest --jq .tag_name)"
+          MATRIX_TAG="$(gh api repos/ada-h00k/corvus-matrix/releases/latest --jq .tag_name)"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "cli_tag=${CLI_TAG}" >> "$GITHUB_OUTPUT"
+          echo "matrix_tag=${MATRIX_TAG}" >> "$GITHUB_OUTPUT"
+          echo "matrix_num=${MATRIX_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "Latest Corvus Qt release: ${TAG}"
           echo "Latest corvus-cli release: ${CLI_TAG}"
+          echo "Latest corvus-matrix release: ${MATRIX_TAG}"
 
       - name: Download release assets and compute SHA256
         id: sha
@@ -52,8 +56,13 @@ jobs:
             --repo ada-h00k/corvus-cli \
             --dir "$TMP" \
             --pattern 'corvus-cli-macos-aarch64'
+          gh release download "${{ steps.release.outputs.matrix_tag }}" \
+            --repo ada-h00k/corvus-matrix \
+            --dir "$TMP" \
+            --pattern "corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz"
           echo "qt=$(sha256sum "$TMP/corvus-qt-macos-arm64.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "cli=$(sha256sum "$TMP/corvus-cli-macos-aarch64" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(sha256sum "$TMP/corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Update Cask and Formula files
         run: |
@@ -75,6 +84,15 @@ jobs:
             Formula/corvus-qt.rb
           sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-cli/releases/download/${CLI_TAG}/corvus-cli-macos-aarch64\"|" \
             Formula/corvus-cli.rb
+
+          MATRIX_TAG="${{ steps.release.outputs.matrix_tag }}"
+          MATRIX_NUM="${{ steps.release.outputs.matrix_num }}"
+          sed -i "s|^  version .*|  version \"${MATRIX_TAG}\"|" \
+            Casks/corvus-matrix.rb Formula/corvus-matrix.rb
+          sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.matrix }}\"|" \
+            Casks/corvus-matrix.rb Formula/corvus-matrix.rb
+          sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-matrix/releases/download/${MATRIX_TAG}/corvus-matrix-${MATRIX_NUM}-macos-arm64.tar.gz\"|" \
+            Casks/corvus-matrix.rb Formula/corvus-matrix.rb
 
       - name: Verify result
         run: |
@@ -98,9 +116,18 @@ jobs:
             echo "OK: $f"
           done
 
-          echo "Updated Homebrew packages: Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}" >> "$GITHUB_STEP_SUMMARY"
-          cat Casks/corvus-qt.rb Casks/corvus-cli.rb \
-              Formula/corvus-qt.rb Formula/corvus-cli.rb \
+          MATRIX_TAG="${{ steps.release.outputs.matrix_tag }}"
+          for f in Casks/corvus-matrix.rb Formula/corvus-matrix.rb; do
+            grep -F "version \"${MATRIX_TAG}\"" "$f" > /dev/null \
+              || { echo "ERROR: version not set in $f"; exit 1; }
+            ruby -c "$f" > /dev/null \
+              || { echo "ERROR: syntax error in $f"; exit 1; }
+            echo "OK: $f"
+          done
+
+          echo "Updated Homebrew packages: Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}; corvus-matrix ${MATRIX_TAG}" >> "$GITHUB_STEP_SUMMARY"
+          cat Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
+              Formula/corvus-qt.rb Formula/corvus-cli.rb Formula/corvus-matrix.rb \
               >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit and push
@@ -108,13 +135,14 @@ jobs:
           set -euo pipefail
           TAG="${{ steps.release.outputs.tag }}"
           CLI_TAG="${{ steps.release.outputs.cli_tag }}"
+          MATRIX_TAG="${{ steps.release.outputs.matrix_tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/corvus-qt.rb Casks/corvus-cli.rb \
-                  Formula/corvus-qt.rb Formula/corvus-cli.rb
+          git add Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
+                  Formula/corvus-qt.rb Formula/corvus-cli.rb Formula/corvus-matrix.rb
           if git diff --cached --quiet; then
             echo "No changes - Casks and Formulae are already current."
             exit 0
           fi
-          git commit -m "chore: update Homebrew packages (Corvus Qt ${TAG}, corvus-cli ${CLI_TAG})"
+          git commit -m "chore: update Homebrew packages (Corvus Qt ${TAG}, corvus-cli ${CLI_TAG}, corvus-matrix ${MATRIX_TAG})"
           git push
