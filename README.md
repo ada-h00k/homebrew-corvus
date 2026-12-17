@@ -16,13 +16,19 @@ Add the tap:
 brew tap ada-h00k/corvus
 ```
 
-Install the Corvus Qt app:
+Install the Corvus app with bundled Signal and Matrix backends and `qrencode` (DMG):
+
+```bash
+brew install --cask ada-h00k/corvus/corvus
+```
+
+Install the plain Corvus Qt app without bundled backends or `qrencode` (ZIP):
 
 ```bash
 brew install --cask ada-h00k/corvus/corvus-qt
 ```
 
-Install the Rust Signal backend:
+Install the Rust Signal backend (needed with `corvus-qt`):
 
 ```bash
 brew install --cask ada-h00k/corvus/corvus-cli
@@ -40,7 +46,7 @@ In Corvus, select the installed backend under **Settings → Advanced → Choose
 
 ### Formula alternatives
 
-The tap also provides Formulae for all packages:
+The tap also provides Formulae for the packages above except `corvus`:
 
 ```bash
 brew install --formula ada-h00k/corvus/corvus-qt
@@ -48,7 +54,7 @@ brew install --formula ada-h00k/corvus/corvus-cli
 brew install --formula ada-h00k/corvus/corvus-matrix
 ```
 
-The `corvus-cli` Formula installs the published ARM64 executable. The `corvus-matrix` Cask and Formula both install the published ARM64 `corvus-matrix` executable from the release tarball. The `corvus-qt` Formula keeps the upstream `.app` bundle inside Homebrew's Cellar and provides the `corvus-qt` terminal launcher. It does not place the app in `/Applications`; use the Cask above for the standard macOS app installation and Finder/Launchpad integration. Choose either the Cask or Formula variant for a package rather than installing both variants side by side.
+The `corvus` Cask is the all-in-one DMG with bundled backends and `qrencode` and has no Formula. The `corvus-cli` Formula installs the published ARM64 executable. The `corvus-matrix` Cask and Formula both install the published ARM64 `corvus-matrix` executable from the release tarball. The `corvus-qt` Formula keeps the upstream `.app` bundle inside Homebrew's Cellar and provides the `corvus-qt` terminal launcher. It does not place the app in `/Applications`; use the Cask above for the standard macOS app installation and Finder/Launchpad integration. Choose either the Cask or Formula variant for a package rather than installing both variants side by side.
 
 ## Updating
 
@@ -56,6 +62,7 @@ Update Homebrew's metadata and upgrade packages installed as Casks:
 
 ```bash
 brew update
+brew upgrade --cask ada-h00k/corvus/corvus
 brew upgrade --cask ada-h00k/corvus/corvus-qt
 brew upgrade --cask ada-h00k/corvus/corvus-cli
 brew upgrade --cask ada-h00k/corvus/corvus-matrix
@@ -77,6 +84,7 @@ The tap tracks the latest macOS releases published in the [Corvus repository](ht
 Uninstall packages installed as Casks:
 
 ```bash
+brew uninstall --cask corvus
 brew uninstall --cask corvus-qt
 brew uninstall --cask corvus-cli
 brew uninstall --cask corvus-matrix
@@ -107,6 +115,7 @@ Update Homebrew and verify that the tap is installed:
 ```bash
 brew update
 brew tap
+brew info --cask ada-h00k/corvus/corvus
 brew info --cask ada-h00k/corvus/corvus-qt
 brew info --cask ada-h00k/corvus/corvus-cli
 brew info --cask ada-h00k/corvus/corvus-matrix
@@ -121,7 +130,7 @@ Refresh the tap and upgrade the relevant Cask or Formula. When no newer version 
 
 ### Compatibility
 
-The Corvus Qt, `corvus-cli`, and `corvus-matrix` packages require Apple Silicon (ARM64). Intel Macs are not supported by these packages.
+The Corvus, Corvus Qt, `corvus-cli`, and `corvus-matrix` packages require Apple Silicon (ARM64). Intel Macs are not supported by these packages.
 
 ## Links
 

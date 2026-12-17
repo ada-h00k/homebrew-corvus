@@ -52,6 +52,10 @@ jobs:
             --repo ada-h00k/corvus \
             --dir "$TMP" \
             --pattern 'corvus-qt-macos-arm64.zip'
+          gh release download "${{ steps.release.outputs.tag }}" \
+            --repo ada-h00k/corvus \
+            --dir "$TMP" \
+            --pattern 'corvus-macos-arm64.dmg'
           gh release download "${{ steps.release.outputs.cli_tag }}" \
             --repo ada-h00k/corvus-cli \
             --dir "$TMP" \
@@ -61,6 +65,7 @@ jobs:
             --dir "$TMP" \
             --pattern "corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz"
           echo "qt=$(sha256sum "$TMP/corvus-qt-macos-arm64.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "dmg=$(sha256sum "$TMP/corvus-macos-arm64.dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "cli=$(sha256sum "$TMP/corvus-cli-macos-aarch64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "matrix=$(sha256sum "$TMP/corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
@@ -71,7 +76,9 @@ jobs:
           CLI_TAG="${{ steps.release.outputs.cli_tag }}"
 
           sed -i "s|^  version .*|  version \"${TAG}\"|" \
-            Casks/corvus-qt.rb Formula/corvus-qt.rb
+            Casks/corvus.rb Casks/corvus-qt.rb Formula/corvus-qt.rb
+          sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.dmg }}\"|" \
+            Casks/corvus.rb
           sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.qt }}\"|" \
             Casks/corvus-qt.rb Formula/corvus-qt.rb
 
@@ -100,7 +107,7 @@ jobs:
           TAG="${{ steps.release.outputs.tag }}"
           CLI_TAG="${{ steps.release.outputs.cli_tag }}"
 
-          for f in Casks/corvus-qt.rb Formula/corvus-qt.rb; do
+          for f in Casks/corvus.rb Casks/corvus-qt.rb Formula/corvus-qt.rb; do
             grep -F "version \"${TAG}\"" "$f" > /dev/null \
               || { echo "ERROR: version not set in $f"; exit 1; }
             ruby -c "$f" > /dev/null \
@@ -125,8 +132,8 @@ jobs:
             echo "OK: $f"
           done
 
-          echo "Updated Homebrew packages: Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}; corvus-matrix ${MATRIX_TAG}" >> "$GITHUB_STEP_SUMMARY"
-          cat Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
+          echo "Updated Homebrew packages: Corvus ${TAG}; Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}; corvus-matrix ${MATRIX_TAG}" >> "$GITHUB_STEP_SUMMARY"
+          cat Casks/corvus.rb Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
               Formula/corvus-qt.rb Formula/corvus-cli.rb Formula/corvus-matrix.rb \
               >> "$GITHUB_STEP_SUMMARY"
 
@@ -138,11 +145,11 @@ jobs:
           MATRIX_TAG="${{ steps.release.outputs.matrix_tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
+          git add Casks/corvus.rb Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
                   Formula/corvus-qt.rb Formula/corvus-cli.rb Formula/corvus-matrix.rb
           if git diff --cached --quiet; then
             echo "No changes - Casks and Formulae are already current."
             exit 0
           fi
-          git commit -m "chore: update Homebrew packages (Corvus Qt ${TAG}, corvus-cli ${CLI_TAG}, corvus-matrix ${MATRIX_TAG})"
+          git commit -m "chore: update Homebrew packages (Corvus ${TAG}, Corvus Qt ${TAG}, corvus-cli ${CLI_TAG}, corvus-matrix ${MATRIX_TAG})"
           git push
