@@ -55,13 +55,13 @@ jobs:
           gh release download "${{ steps.release.outputs.cli_tag }}" \
             --repo ada-h00k/corvus-cli \
             --dir "$TMP" \
-            --pattern 'corvus-cli-macos-aarch64'
+            --pattern 'corvus-cli-macos-aarch64.tar.gz'
           gh release download "${{ steps.release.outputs.matrix_tag }}" \
             --repo ada-h00k/corvus-matrix \
             --dir "$TMP" \
             --pattern "corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz"
           echo "qt=$(sha256sum "$TMP/corvus-qt-macos-arm64.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "cli=$(sha256sum "$TMP/corvus-cli-macos-aarch64" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "cli=$(sha256sum "$TMP/corvus-cli-macos-aarch64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "matrix=$(sha256sum "$TMP/corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Update Cask and Formula files
@@ -82,7 +82,7 @@ jobs:
 
           sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/Corvus/releases/download/${TAG}/corvus-qt-macos-arm64.zip\"|" \
             Formula/corvus-qt.rb
-          sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-cli/releases/download/${CLI_TAG}/corvus-cli-macos-aarch64\"|" \
+          sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-cli/releases/download/${CLI_TAG}/corvus-cli-macos-aarch64.tar.gz\"|" \
             Formula/corvus-cli.rb
 
           MATRIX_TAG="${{ steps.release.outputs.matrix_tag }}"
