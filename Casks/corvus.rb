@@ -1,6 +1,6 @@
 cask "corvus" do
-  version "v2.2.3"
-  sha256 "e2af49e19b5402e93c8b8b3cdf447df7c424c3b8b42a925a7c43cfbe063700ad"
+  version "v2.3.0"
+  sha256 "88af6275e9ec99b9931b47c484943e0bee29259287db772d51d97b5737623db8"
 
   url "https://github.com/ada-h00k/Corvus/releases/latest/download/corvus-macos-arm64.dmg"
   name "Corvus"
