@@ -35,6 +35,7 @@ jobs:
           MATRIX_TAG="$(gh api repos/ada-h00k/corvus-matrix/releases/latest --jq .tag_name)"
           GRAM_TAG="$(gh api repos/ada-h00k/corvus-gram/releases/latest --jq .tag_name)"
           XMPP_TAG="$(gh api repos/ada-h00k/corvus-xmpp/releases/latest --jq .tag_name)"
+          IRC_TAG="$(gh api repos/ada-h00k/corvus-irc/releases/latest --jq .tag_name)"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "cli_tag=${CLI_TAG}" >> "$GITHUB_OUTPUT"
           echo "matrix_tag=${MATRIX_TAG}" >> "$GITHUB_OUTPUT"
@@ -43,11 +44,14 @@ jobs:
           echo "gram_num=${GRAM_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "xmpp_tag=${XMPP_TAG}" >> "$GITHUB_OUTPUT"
           echo "xmpp_num=${XMPP_TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "irc_tag=${IRC_TAG}" >> "$GITHUB_OUTPUT"
+          echo "irc_num=${IRC_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "Latest Corvus Qt release: ${TAG}"
           echo "Latest corvus-cli release: ${CLI_TAG}"
           echo "Latest corvus-matrix release: ${MATRIX_TAG}"
           echo "Latest corvus-gram release: ${GRAM_TAG}"
           echo "Latest corvus-xmpp release: ${XMPP_TAG}"
+          echo "Latest corvus-irc release: ${IRC_TAG}"
 
       - name: Download release assets and compute SHA256
         id: sha
@@ -80,12 +84,17 @@ jobs:
             --repo ada-h00k/corvus-xmpp \
             --dir "$TMP" \
             --pattern "corvus-xmpp-${{ steps.release.outputs.xmpp_num }}-macos-arm64.tar.gz"
+          gh release download "${{ steps.release.outputs.irc_tag }}" \
+            --repo ada-h00k/corvus-irc \
+            --dir "$TMP" \
+            --pattern "corvus-irc-${{ steps.release.outputs.irc_num }}-macos-arm64.tar.gz"
           echo "qt=$(sha256sum "$TMP/corvus-qt-macos-arm64.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "dmg=$(sha256sum "$TMP/corvus-macos-arm64.dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "cli=$(sha256sum "$TMP/corvus-cli-macos-aarch64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "matrix=$(sha256sum "$TMP/corvus-matrix-${{ steps.release.outputs.matrix_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "gram=$(sha256sum "$TMP/corvus-gram-${{ steps.release.outputs.gram_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "xmpp=$(sha256sum "$TMP/corvus-xmpp-${{ steps.release.outputs.xmpp_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "irc=$(sha256sum "$TMP/corvus-irc-${{ steps.release.outputs.irc_num }}-macos-arm64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Update Cask and Formula files
         run: |
@@ -137,6 +146,15 @@ jobs:
           sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-xmpp/releases/download/${XMPP_TAG}/corvus-xmpp-${XMPP_NUM}-macos-arm64.tar.gz\"|" \
             Casks/corvus-xmpp.rb Formula/corvus-xmpp.rb
 
+          IRC_TAG="${{ steps.release.outputs.irc_tag }}"
+          IRC_NUM="${{ steps.release.outputs.irc_num }}"
+          sed -i "s|^  version .*|  version \"${IRC_TAG}\"|" \
+            Casks/corvus-irc.rb Formula/corvus-irc.rb
+          sed -i "s|^  sha256 .*|  sha256 \"${{ steps.sha.outputs.irc }}\"|" \
+            Casks/corvus-irc.rb Formula/corvus-irc.rb
+          sed -i "s|^  url .*|  url \"https://github.com/ada-h00k/corvus-irc/releases/download/${IRC_TAG}/corvus-irc-${IRC_NUM}-macos-arm64.tar.gz\"|" \
+            Casks/corvus-irc.rb Formula/corvus-irc.rb
+
       - name: Verify result
         run: |
           set -euo pipefail
@@ -186,11 +204,20 @@ jobs:
             echo "OK: $f"
           done
 
-          echo "Updated Homebrew packages: Corvus ${TAG}; Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}; corvus-matrix ${MATRIX_TAG}; corvus-gram ${GRAM_TAG}; corvus-xmpp ${XMPP_TAG}" >> "$GITHUB_STEP_SUMMARY"
+          IRC_TAG="${{ steps.release.outputs.irc_tag }}"
+          for f in Casks/corvus-irc.rb Formula/corvus-irc.rb; do
+            grep -F "version \"${IRC_TAG}\"" "$f" > /dev/null \
+              || { echo "ERROR: version not set in $f"; exit 1; }
+            ruby -c "$f" > /dev/null \
+              || { echo "ERROR: syntax error in $f"; exit 1; }
+            echo "OK: $f"
+          done
+
+          echo "Updated Homebrew packages: Corvus ${TAG}; Corvus Qt ${TAG}; corvus-cli ${CLI_TAG}; corvus-matrix ${MATRIX_TAG}; corvus-gram ${GRAM_TAG}; corvus-xmpp ${XMPP_TAG}; corvus-irc ${IRC_TAG}" >> "$GITHUB_STEP_SUMMARY"
           cat Casks/corvus.rb Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
-              Casks/corvus-gram.rb Casks/corvus-xmpp.rb \
+              Casks/corvus-gram.rb Casks/corvus-xmpp.rb Casks/corvus-irc.rb \
               Formula/corvus-qt.rb Formula/corvus-cli.rb Formula/corvus-matrix.rb \
-              Formula/corvus-gram.rb Formula/corvus-xmpp.rb \
+              Formula/corvus-gram.rb Formula/corvus-xmpp.rb Formula/corvus-irc.rb \
               >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit and push
@@ -201,15 +228,16 @@ jobs:
           MATRIX_TAG="${{ steps.release.outputs.matrix_tag }}"
           GRAM_TAG="${{ steps.release.outputs.gram_tag }}"
           XMPP_TAG="${{ steps.release.outputs.xmpp_tag }}"
+          IRC_TAG="${{ steps.release.outputs.irc_tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Casks/corvus.rb Casks/corvus-qt.rb Casks/corvus-cli.rb Casks/corvus-matrix.rb \
-                  Casks/corvus-gram.rb Casks/corvus-xmpp.rb \
+                  Casks/corvus-gram.rb Casks/corvus-xmpp.rb Casks/corvus-irc.rb \
                   Formula/corvus-qt.rb Formula/corvus-cli.rb Formula/corvus-matrix.rb \
-                  Formula/corvus-gram.rb Formula/corvus-xmpp.rb
+                  Formula/corvus-gram.rb Formula/corvus-xmpp.rb Formula/corvus-irc.rb
           if git diff --cached --quiet; then
             echo "No changes - Casks and Formulae are already current."
             exit 0
           fi
-          git commit -m "chore: update Homebrew packages (Corvus ${TAG}, Corvus Qt ${TAG}, corvus-cli ${CLI_TAG}, corvus-matrix ${MATRIX_TAG}, corvus-gram ${GRAM_TAG}, corvus-xmpp ${XMPP_TAG})"
+          git commit -m "chore: update Homebrew packages (Corvus ${TAG}, Corvus Qt ${TAG}, corvus-cli ${CLI_TAG}, corvus-matrix ${MATRIX_TAG}, corvus-gram ${GRAM_TAG}, corvus-xmpp ${XMPP_TAG}, corvus-irc ${IRC_TAG})"
           git push
