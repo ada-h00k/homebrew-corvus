@@ -1,9 +1,9 @@
 class CorvusMatrix < Formula
   desc "Matrix backend compatible with the Corvus desktop application"
   homepage "https://github.com/ada-h00k/corvus-matrix"
-  url "https://github.com/ada-h00k/corvus-matrix/releases/download/v1.3.0/corvus-matrix-1.3.0-macos-arm64.tar.gz"
-  version "v1.3.0"
-  sha256 "08aa2a7f0849b8b7250c4f5d4aa8481d80ce0289605f06c86c5e7fb47eabfd00"
+  url "https://github.com/ada-h00k/corvus-matrix/releases/download/v1.4.0/corvus-matrix-1.4.0-macos-arm64.tar.gz"
+  version "v1.4.0"
+  sha256 "28b0d329bce0ef990d55b9fb6bd48b760de883bc1c7b8a26377c4bfb944b79f5"
   license "AGPL-3.0-only"
 
   depends_on arch: :arm64
