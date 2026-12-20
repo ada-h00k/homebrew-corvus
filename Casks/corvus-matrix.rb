@@ -1,8 +1,8 @@
 cask "corvus-matrix" do
-  version "v1.2.1"
-  sha256 "ed700fa77cc23c3c162e87747001c73ebe4a64e879207b98a53b46d6fa7d430b"
+  version "v1.3.0"
+  sha256 "08aa2a7f0849b8b7250c4f5d4aa8481d80ce0289605f06c86c5e7fb47eabfd00"
 
-  url "https://github.com/ada-h00k/corvus-matrix/releases/download/v1.2.1/corvus-matrix-1.2.1-macos-arm64.tar.gz"
+  url "https://github.com/ada-h00k/corvus-matrix/releases/download/v1.3.0/corvus-matrix-1.3.0-macos-arm64.tar.gz"
   name "corvus-matrix"
   desc "Matrix backend compatible with the Corvus desktop application"
   homepage "https://github.com/ada-h00k/corvus-matrix"
