@@ -1,9 +1,9 @@
 class CorvusXmpp < Formula
   desc "XMPP backend compatible with the Corvus desktop application"
   homepage "https://github.com/ada-h00k/corvus-xmpp"
-  url "https://github.com/ada-h00k/corvus-xmpp/releases/download/v1.1.4/corvus-xmpp-1.1.4-macos-arm64.tar.gz"
-  version "v1.1.4"
-  sha256 "73373c9f507cb2495d7cc4017da1eaf4984eec2215ad4d00dd2c949bb2e070d8"
+  url "https://github.com/ada-h00k/corvus-xmpp/releases/download/v1.2.0/corvus-xmpp-1.2.0-macos-arm64.tar.gz"
+  version "v1.2.0"
+  sha256 "805d1f06424673f04d78ef4dbd6bf60474a4dc024aca75091a62476580f09fac"
   license "AGPL-3.0-only"
 
   depends_on arch: :arm64
