@@ -1,9 +1,9 @@
 class CorvusQt < Formula
   desc "Terminal launcher for the Qt-based Corvus macOS app"
   homepage "https://github.com/ada-h00k/Corvus"
-  url "https://github.com/ada-h00k/Corvus/releases/download/v2.5.1/corvus-qt-macos-arm64.zip"
-  version "v2.5.1"
-  sha256 "d1860a39c3ec855124265dcc319738c5de0e82bf8747233e69e885a1d5fee1a1"
+  url "https://github.com/ada-h00k/Corvus/releases/download/v2.5.3/corvus-qt-macos-arm64.zip"
+  version "v2.5.3"
+  sha256 "ee5086aaa95eb66950befb4552491604a189c95cdb9843021259adc95af298e4"
   license "AGPL-3.0-only"
 
   depends_on arch: :arm64
