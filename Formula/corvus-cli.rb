@@ -1,9 +1,9 @@
 class CorvusCli < Formula
   desc "Rust-based Signal backend compatible with signal-cli"
   homepage "https://github.com/ada-h00k/corvus-cli"
-  url "https://github.com/ada-h00k/corvus-cli/releases/download/v2.1.2/corvus-cli-macos-aarch64.tar.gz"
-  version "v2.1.2"
-  sha256 "d22c2762970a02981d24e2a04bf5eba5227e205c0730c5bc38972e1e80cd8a06"
+  url "https://github.com/ada-h00k/corvus-cli/releases/download/v2.1.3/corvus-cli-macos-aarch64.tar.gz"
+  version "v2.1.3"
+  sha256 "31f323457ae88dab40a08f73413814ceb0258380a2c3fa1af540c12824227ac0"
   license "AGPL-3.0-only"
 
   depends_on arch: :arm64
